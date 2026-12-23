@@ -1,0 +1,44 @@
+name: Verify migration tests on Windows
+on:
+  push:
+    branches: [verify/migrate-850-windows-c17921b]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3, 4, 5]
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: c17921bf2de94db9d635e02ddd08ccc0d71b6012
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: lts/*
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm config set script-shell bash
+      - run: pnpm run build
+      - name: Unit suite 1
+        run: pnpm run test:unit
+      - name: Integration suite 1
+        run: pnpm run test:integration
+      - name: Unit suite 2
+        run: pnpm run test:unit
+      - name: Integration suite 2
+        run: pnpm run test:integration
+      - name: Unit suite 3
+        run: pnpm run test:unit
+      - name: Integration suite 3
+        run: pnpm run test:integration
+      - name: Unit suite 4
+        run: pnpm run test:unit
+      - name: Integration suite 4
+        run: pnpm run test:integration
